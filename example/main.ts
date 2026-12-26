@@ -17,4 +17,6 @@ const result = generateVisits({
     'missing-entry',
   ],
 });
-console.log(result);
+const received = new Set(result.events.map(event => event.id));
+const missing = result.truth.filter(event => !received.has(event.id));
+console.log(missing.map(event => event.id).join(', '));

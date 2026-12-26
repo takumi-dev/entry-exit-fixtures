@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Entry Exit Fixtures — Interactive example</title>
+<title data-ja="Entry Exit Fixtures · 入退場データの取り込みテスト">Entry Exit Fixtures — Interactive example</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#162c30;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--accent:#375d50}
 main{max-width:1060px;margin:auto;padding:26px clamp(16px,4vw,44px) 30px}
@@ -23,16 +23,42 @@ button:hover,summary:hover{color:var(--accent)}:focus-visible{outline:3px solid 
 textarea,pre{border:0;border-radius:9px;background:#112a2e;color:#e1f4e9;padding:16px;width:100%;font:13px/1.65 ui-monospace,monospace;white-space:pre;overflow:auto;max-height:360px}
 #copy{background:var(--accent);color:white;border:0;margin-top:10px}footer{margin-top:24px}
 @media(max-width:690px){article{grid-template-columns:1fr}h1{margin-top:20px}main{padding-top:16px}label{margin-top:14px}}
+
+html:lang(ja) h1{line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:balance;overflow-wrap:anywhere}
+#language{font:600 14px/1.6 system-ui;color:inherit;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+#try{display:block;width:fit-content;max-width:100%;margin:0 0 18px;padding:10px 18px;background:var(--accent,#164b67);border:0;border-radius:9px;color:white;font:600 15px/1.5 system-ui;cursor:pointer}
+#try:hover{filter:brightness(1.15)}
+header{flex-wrap:wrap;gap:10px}
+p.purpose{max-width:48em;line-height:1.65;margin:0 0 1em}h2.use-case{font-size:1.06rem;line-height:1.5;letter-spacing:normal;text-transform:none;margin:0 0 .35em;text-wrap:pretty}h2.use-case+p{margin-top:0;line-height:1.6}
 </style></head>
 <body><main>
-<header><strong><span class="logo" aria-hidden="true"></span>Entry Exit Fixtures</strong><a href="https://github.com/takumi-dev/entry-exit-fixtures">GitHub ↗</a></header>
-<h1>Would your importer survive a delayed entry?</h1><p>Keep the seed constant and reduce the fault rate to zero. The clean reference events stay identical. Compare a second scan with a replay of the same ID.</p>
-<article><section><div class="row"><h2>Inputs</h2><button id="reset">Reset</button></div><form><label for="x"><span class="row">Visitors<output id="vx"></output></span></label><input aria-label="Visitors" type="range" min="3" max="20" value="6" step="1" id="x"><label for="y"><span class="row">Fault rate · %<output id="vy"></output></span></label><input aria-label="Fault rate · %" type="range" min="0" max="100" value="100" step="10" id="y"><label for="z"><span class="row">Seed<output id="vz"></output></span></label><input aria-label="Seed" type="range" min="1" max="100" value="42" step="1" id="z"></form></section>
+<header><strong><span class="logo" aria-hidden="true"></span>Entry Exit Fixtures</strong><a href="https://github.com/takumi-dev/entry-exit-fixtures">GitHub ↗</a><a id="language" href="?lang=ja" lang="ja">日本語</a></header>
+<h1 data-ja="入退場のテストデータを作る">Generate test data for entry logs</h1>
+<p class="purpose" data-ja="入退場記録を取り込む処理のテストに使います。正常な記録と、再送や遅延、記録漏れを含むデータを同じ条件で作れます。">Test an importer with a known set of visits and a second stream containing missing, repeated or delayed events.</p>
+<h2 class="use-case" data-ja="使用例　受付端末から記録が遅れて届く場合を試す">Example · A gate reader uploads its logs late</h2>
+<p data-ja="6人分の入退場記録を使い、遅れて届いた入場を取り込めるか確認します。乱数シードを固定したまま異常率を0%にすると、比較用の正常な記録に戻ります。">Compare the expected visits for six guests with the records delivered by their readers. Set the fault rate to zero to compare with a clean run.</p>
+<button type="button" id="try" data-ja="異常率0%と100%を比較">Compare 0% and 100% faults</button>
+<article><section><div class="row"><h2 data-ja="条件を設定">Inputs</h2><button id="reset" data-ja="初期値に戻す">Reset</button></div><form><label for="x"><span class="row"><span data-ja="来場者数">Visitors</span><output id="vx"></output></span></label><input aria-label="Visitors" data-aria-ja="来場者数" type="range" min="3" max="20" value="6" step="1" id="x"><label for="y"><span class="row"><span data-ja="異常率（%）">Fault rate · %</span><output id="vy"></output></span></label><input aria-label="Fault rate · %" data-aria-ja="異常率（%）" type="range" min="0" max="100" value="100" step="10" id="y"><label for="z"><span class="row"><span data-ja="乱数シード">Seed</span><output id="vz"></output></span></label><input aria-label="Seed" data-aria-ja="乱数シード" type="range" min="1" max="100" value="42" step="1" id="z"></form></section>
 <section aria-live="polite"><div class="kicker" id="unit"></div><div id="big"></div><div id="detail"></div><div id="bars"></div><div id="timeline"></div><p class="note" id="note"></p></section></article>
-<details><summary>Use this configuration in TypeScript</summary><div class="row"><small>Updates as you change the inputs</small><button id="copy">Copy code</button></div><textarea id="code" aria-label="TypeScript example" readonly rows="11"></textarea></details>
-<details><summary>Inspect the result</summary><pre id="json"></pre></details>
-<footer><span>MIT · Runs locally · Synthetic data</span><span lang="ja">二重入場、退場忘れ、通信断を正解ログ付きで再現します。</span></footer>
-</main><script>
+<details><summary data-ja="この条件でTypeScriptコードを見る">Use this configuration in TypeScript</summary><div class="row"><small data-ja="設定に合わせてコードが変わります">Updates as you change the inputs</small><button id="copy" data-ja="コードをコピー">Copy code</button></div><textarea id="code" aria-label="TypeScript example" data-aria-ja="TypeScriptの使用例" readonly rows="11"></textarea></details>
+<details><summary data-ja="判定結果をJSONで見る">Inspect the result</summary><pre id="json"></pre></details>
+<footer><span data-ja="MIT · 架空のデータを端末内で処理">MIT · Runs locally · Synthetic data</span><span lang="ja">二重入場や退場漏れ、通信の遅れを含むテストデータと、比較用の正常な記録を生成します。</span></footer>
+</main>
+<script>
+// URLで指定した言語を優先し、指定がなければブラウザの言語に合わせます。
+const japanese=(new URLSearchParams(location.search).get('lang')||navigator.language||'en').startsWith('ja');
+const localize=(en,ja)=>japanese?ja:en;
+if(japanese){
+ document.documentElement.lang='ja';
+ for(const node of document.querySelectorAll('[data-ja]'))node.textContent=node.dataset.ja;
+ for(const node of document.querySelectorAll('[data-aria-ja]'))node.setAttribute('aria-label',node.dataset.ariaJa);
+ const link=document.getElementById('language');
+ link.href='?lang=en';link.lang='en';link.textContent='English';
+}
+const labelsJa={"missing-entry": "入場漏れ", "missing-exit": "退場漏れ", "double-entry": "二重入場", "offline": "遅延", "replay": "再送"};
+const displayName=value=>japanese?(labelsJa[value]??value):value;
+document.getElementById('try').onclick=()=>{const input=$('y');input.value=input.value==='0'?'100':'0';refresh()};
+</script><script>
 'use strict';
 function integer(n, name, min = 0, max = Number.MAX_SAFE_INTEGER) {
     if (!Number.isSafeInteger(n) || n < min || n > max)
@@ -130,7 +156,7 @@ function generateVisits(options) {
 
 const $=id=>document.getElementById(id)
 const fields=Array.from(document.querySelectorAll('input,select'))
-const raw="import { generateVisits } from 'entry-exit-fixtures';\n\n/*params*/\nconst result = generateVisits({\n  people: visitors,\n  faultRate: percent / 100,\n  seed: seed,\n  faults: [\n    'double-entry',\n    'missing-exit',\n    'offline',\n    'replay',\n    'missing-entry',\n  ],\n});\nconsole.log(result);\n"
+const raw="import { generateVisits } from 'entry-exit-fixtures';\n\n/*params*/\nconst result = generateVisits({\n  people: visitors,\n  faultRate: percent / 100,\n  seed: seed,\n  faults: [\n    'double-entry',\n    'missing-exit',\n    'offline',\n    'replay',\n    'missing-entry',\n  ],\n});\nconst received = new Set(result.events.map(event => event.id));\nconst missing = result.truth.filter(event => !received.has(event.id));\nconsole.log(missing.map(event => event.id).join(', '));\n"
 function show(big,unit,detail,rows,note){
  $('big').textContent=big;$('unit').textContent=unit;$('detail').textContent=detail;$('note').textContent=note;$('bars').replaceChildren()
  for(const [label,value,percent] of rows){
@@ -146,7 +172,7 @@ async function refresh(){
  const [visitors,percent,seed]=values
  const keys=['visitors', 'percent', 'seed', 'profile']
  const params=fields.map((f,i)=>'const '+keys[i]+' = '+JSON.stringify(values[i])).join('\n')
- $('code').value=raw.replace('/*params*/',params);$('copy').textContent='Copy code'
+ $('code').value=raw.replace('/*params*/',params);$('copy').textContent=localize('Copy code','コードをコピー')
 
 const result = generateVisits({
   people: visitors,
@@ -160,12 +186,14 @@ const result = generateVisits({
     'missing-entry',
   ],
 });
+const received = new Set(result.events.map(event => event.id));
+const missing = result.truth.filter(event => !received.has(event.id));
 
  if(current!==tick)return
- show(result.injected.length,'injected faults',result.truth.length+' reference rows · '+result.events.length+' received',result.injected.slice(0,6).map(f=>[f.person,f.fault,100]),'Use the same seed and 0% faults for the clean baseline.')
+ show(result.injected.length,localize('injected faults','異常を加えた件数'),result.truth.length+localize(' reference rows · ',' 件の元の記録 ／ ')+result.events.length+localize(' received',' 件を受信'),result.injected.slice(0,6).map(f=>[f.person,displayName(f.fault),100]),localize('Use the same seed and 0% faults for the clean baseline.','同じシードで異常率を0%にすると、正常な記録と比較できます。'))
  $('json').textContent=JSON.stringify(result,null,2)
 }
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copy').textContent='Copied'}catch{$('code').focus();$('code').select();$('copy').textContent='Selected · Ctrl/Cmd+C'}}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copy').textContent=localize('Copied','コピーしました')}catch{$('code').focus();$('code').select();$('copy').textContent=localize('Selected · Ctrl/Cmd+C','選択しました。Ctrl / ⌘ + C でコピー')}}
 $('reset').onclick=()=>{document.querySelector('form').reset();refresh()}
 for(const f of fields)f.oninput=refresh
 refresh()
