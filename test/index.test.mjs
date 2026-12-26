@@ -24,6 +24,29 @@ test('offline in arrives last', () =>
       .map((e) => e.type),
     ['out', 'in'],
   ));
+test('offline entry can arrive on either side of the exit', () => {
+  const options = {
+    people: 1,
+    seed: 77,
+    spreadMs: 0,
+    stayMs: 1000,
+    faults: ['offline'],
+  };
+  const clean = gen({ ...options, faultRate: 0 });
+  for (const [offlineMs, deliveryOrder] of [
+    [500, ['in', 'out']],
+    [1500, ['out', 'in']],
+  ]) {
+    const observed = gen({ ...options, offlineMs });
+    assert.deepEqual(observed.truth, clean.events);
+    assert.deepEqual(observed.events.map(({ type }) => type), deliveryOrder);
+    const delayedEntry = observed.events.find(({ type }) => type === 'in');
+    assert.deepEqual(delayedEntry, {
+      ...clean.events[0],
+      receivedAt: clean.events[0].at + offlineMs,
+    });
+  }
+});
 test('duplicate ID vs separate scan', () => {
   const e = gen(p).events;
   const ids = (i) =>
